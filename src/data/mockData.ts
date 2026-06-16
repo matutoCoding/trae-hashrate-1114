@@ -62,11 +62,11 @@ const generateMockInvoices = (): Invoice[] => {
     let isBasePrice = false;
     let isCapPrice = false;
     
-    if (calculatedAmount < 5) {
+    if (duration <= 15 || calculatedAmount < 5) {
       finalAmount = 5;
       pricingRule = '起步价';
       isBasePrice = true;
-    } else if (calculatedAmount > 60) {
+    } else if (calculatedAmount >= 60 || duration >= 180) {
       finalAmount = 60;
       pricingRule = '封顶价';
       isCapPrice = true;

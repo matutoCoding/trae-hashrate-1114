@@ -31,9 +31,9 @@ export function calculateChargingFee(
     finalAmount = basePrice;
     pricingRule = `起步价（${baseDuration}分钟内/不足${basePrice.toFixed(2)}元）`;
     isBasePrice = true;
-  } else if (calculatedAmount > capPrice || durationMinutes > capDuration) {
+  } else if (calculatedAmount >= capPrice || durationMinutes >= capDuration) {
     finalAmount = capPrice;
-    pricingRule = `封顶价（${capDuration}分钟以上/超过${capPrice.toFixed(2)}元）`;
+    pricingRule = `封顶价（${capDuration}分钟及以上/达到${capPrice.toFixed(2)}元）`;
     isCapPrice = true;
   } else {
     pricingRule = `标准计费（${durationMinutes.toFixed(1)}分钟 × ${unitPrice.toFixed(2)}元/分钟）`;

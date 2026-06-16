@@ -13,16 +13,19 @@ export default function Invoices() {
 
   const filteredInvoices = invoices.filter(inv => {
     if (filterType === 'all') return true;
-    if (filterType === 'base') return inv.isBasePrice !== undefined ? inv.isBasePrice : inv.finalAmount === billingRule.basePrice && inv.calculatedAmount < billingRule.basePrice;
-    if (filterType === 'cap') return inv.isCapPrice !== undefined ? inv.isCapPrice : inv.finalAmount === billingRule.capPrice && inv.calculatedAmount > billingRule.capPrice;
+    if (filterType === 'base') return inv.isBasePrice;
+    if (filterType === 'cap') return inv.isCapPrice;
+    if (filterType === 'standard') return !inv.isBasePrice && !inv.isCapPrice;
     return true;
   });
 
+  const filteredSummary = getInvoiceSummary(filteredInvoices);
+
   const filters = [
-    { key: 'all', label: '全部' },
-    { key: 'base', label: '起步价' },
-    { key: 'standard', label: '标准价' },
-    { key: 'cap', label: '封顶价' },
+    { key: 'all', label: `全部 (${summary.totalInvoices})` },
+    { key: 'base', label: `起步价 (${summary.basePriceCount})` },
+    { key: 'standard', label: `标准价 (${summary.standardPriceCount})` },
+    { key: 'cap', label: `封顶价 (${summary.capPriceCount})` },
   ];
 
   return (
@@ -36,26 +39,26 @@ export default function Invoices() {
         <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
           <div className="flex items-center gap-2 text-slate-400 text-sm">
             <Receipt className="w-4 h-4" />
-            总账单数
+            {filterType === 'all' ? '总账单数' : '筛选后账单'}
           </div>
-          <p className="text-2xl font-bold text-white mt-2">{summary.totalInvoices}</p>
+          <p className="text-2xl font-bold text-white mt-2">{filteredSummary.totalInvoices}</p>
         </div>
         <div className="bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 rounded-xl p-4 border border-emerald-500/20">
           <div className="flex items-center gap-2 text-emerald-400 text-sm">
             <TrendingUp className="w-4 h-4" />
-            总营收
+            {filterType === 'all' ? '总营收' : '筛选营收'}
           </div>
           <p className="text-2xl font-bold text-emerald-400 mt-2">
-            {formatCurrency(summary.totalAmount)}
+            {formatCurrency(filteredSummary.totalAmount)}
           </p>
         </div>
         <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/5 rounded-xl p-4 border border-blue-500/20">
           <div className="flex items-center gap-2 text-blue-400 text-sm">
             <Clock className="w-4 h-4" />
-            总时长
+            {filterType === 'all' ? '总时长' : '筛选时长'}
           </div>
           <p className="text-2xl font-bold text-blue-400 mt-2">
-            {formatDuration(summary.totalDuration)}
+            {formatDuration(filteredSummary.totalDuration)}
           </p>
         </div>
         <div className="bg-gradient-to-br from-purple-500/10 to-purple-600/5 rounded-xl p-4 border border-purple-500/20">
@@ -64,7 +67,7 @@ export default function Invoices() {
             平均客单价
           </div>
           <p className="text-2xl font-bold text-purple-400 mt-2">
-            {summary.totalInvoices > 0 ? formatCurrency(summary.totalAmount / summary.totalInvoices) : '¥0.00'}
+            {filteredSummary.totalInvoices > 0 ? formatCurrency(filteredSummary.totalAmount / filteredSummary.totalInvoices) : '¥0.00'}
           </p>
         </div>
       </div>
